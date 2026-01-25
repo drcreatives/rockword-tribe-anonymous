@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  /* Neutrals */
+  --rw-ink: #141414;
+  --rw-white: #fefefe;
+  --rw-cloud: #f8fbfc;
+
+  /* Purple */
+  --rw-lavender-1: #dcc7ee;
+  --rw-lavender-2: #d2b8ea;
+  --rw-purple: #8956cb;
+  --rw-lavender-shadow: #c1a5dc;
+
+  /* Blue */
+  --rw-blue: #4f95d0;
+  --rw-sky-mid: #79b8dd;
+  --rw-sky-1: #b4dbee;
+  --rw-mist: #daedf5;
+
+  /* Red */
+  --rw-red: #df1d2d;
+  --rw-coral: #fc664f;
+  --rw-deep-red: #b20e23;
+  --rw-maroon: #7b1920;
+  --rw-warm-highlight: #fb9474;
+
+  /* Material accents */
+  --rw-wood: #793815;
+  --rw-shadow-brown: #2f1714;
+
+  /* Typography */
+  --rw-font-heading: "Montserrat", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  --rw-font-body: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  --rw-tracking-wide: 0.22em;
+
+  /* Effects */
+  --rw-radius: 14px;
+  --rw-shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.25);
+  --rw-shadow-ui: 0 10px 24px rgba(0, 0, 0, 0.12);
+}
+
+@theme inline {
+  --color-rw-ink: var(--rw-ink);
+  --color-rw-white: var(--rw-white);
+  --color-rw-cloud: var(--rw-cloud);
+
+  --color-rw-purple: var(--rw-purple);
+  --color-rw-lavender-1: var(--rw-lavender-1);
+  --color-rw-lavender-2: var(--rw-lavender-2);
+  --color-rw-lavender-shadow: var(--rw-lavender-shadow);
+
+  --color-rw-blue: var(--rw-blue);
+  --color-rw-sky-mid: var(--rw-sky-mid);
+  --color-rw-sky-1: var(--rw-sky-1);
+  --color-rw-mist: var(--rw-mist);
+
+  --color-rw-red: var(--rw-red);
+  --color-rw-coral: var(--rw-coral);
+  --color-rw-deep-red: var(--rw-deep-red);
+  --color-rw-maroon: var(--rw-maroon);
+  --color-rw-warm-highlight: var(--rw-warm-highlight);
+
+  --color-rw-wood: var(--rw-wood);
+  --color-rw-shadow-brown: var(--rw-shadow-brown);
+
+  --shadow-rw-soft: var(--rw-shadow-soft);
+  --shadow-rw-ui: var(--rw-shadow-ui);
+  --radius-rw: var(--rw-radius);
+  --font-sans: var(--rw-font-body);
+  --font-heading: var(--rw-font-heading);
+  --tracking-rw-wide: var(--rw-tracking-wide);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--rw-cloud);
+  color: var(--rw-ink);
+  font-family: var(--rw-font-body);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@layer utilities {
+  .bg-rw-purple-gradient {
+    background: radial-gradient(70% 70% at 50% 35%, var(--rw-cloud) 0%, var(--rw-lavender-1) 55%, var(--rw-lavender-2) 100%);
+  }
+
+  .bg-rw-blue-gradient {
+    background: radial-gradient(70% 70% at 50% 35%, var(--rw-cloud) 0%, var(--rw-mist) 45%, var(--rw-sky-1) 100%);
+  }
+
+  .bg-rw-red-gradient {
+    background: radial-gradient(70% 70% at 50% 35%, var(--rw-warm-highlight) 0%, var(--rw-coral) 45%, var(--rw-red) 100%);
+    color: var(--rw-white);
+  }
+}
