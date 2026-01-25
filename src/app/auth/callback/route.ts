@@ -19,6 +19,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const url = new URL(next, request.url);
+  // Validate next parameter to prevent open redirect - must be relative path
+  const isValidRedirect = next.startsWith("/") && !next.startsWith("//");
+  const redirectPath = isValidRedirect ? next : "/admin";
+  
+  const url = new URL(redirectPath, request.url);
   return NextResponse.redirect(url);
 }

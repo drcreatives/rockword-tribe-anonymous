@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -9,7 +9,21 @@ export default function LoginPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = async (e: FormEvent) => {
+  // Display auth callback errors
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const errorParam = params.get("error");
+    if (errorParam) {
+      setStatus("error");
+      const friendlyMessage = errorParam === "missing_code"
+        ? "Authentication code is missing. Please try again."
+        : decodeURIComponent(errorParam.replace(/\+/g, " "));
+      setErrorMessage(friendlyMessage);
+    }
+  }, []);
+
+  const handleMagicLinkSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setStatus("sending");
     setErrorMessage("");
@@ -39,16 +53,18 @@ export default function LoginPage() {
           <p className="mt-2 text-sm text-rw-ink/70">We will email you a magic link to enter.</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleMagicLinkSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-rw-ink">Work email</label>
+            <label htmlFor="email-input" className="block text-sm font-medium text-rw-ink">Work email</label>
             <input
+              id="email-input"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-2 w-full rounded-rw border border-rw-cloud bg-rw-white px-4 py-3 text-rw-ink placeholder:text-rw-ink/50 focus:border-rw-blue focus:outline-none"
+              disabled={status === "sent"}
+              className="mt-2 w-full rounded-rw border border-rw-cloud bg-rw-white px-4 py-3 text-rw-ink placeholder:text-rw-ink/50 focus:border-rw-blue focus:outline-none disabled:opacity-50"
             />
           </div>
 
@@ -58,13 +74,13 @@ export default function LoginPage() {
 
           {status === "sent" && (
             <div className="rounded-rw bg-rw-mist px-4 py-3 text-sm text-rw-ink">
-              Magic link sent. Check your email and click the link to continue.
+              ✓ Magic link sent! Check your email and click the link to sign in.
             </div>
           )}
 
           <button
             type="submit"
-            disabled={status === "sending"}
+            disabled={status === "sending" || status === "sent"}
             className="w-full rounded-rw bg-rw-blue px-4 py-3 text-sm font-semibold text-rw-white shadow-rw-ui transition hover:opacity-90 disabled:opacity-50"
           >
             {status === "sending" ? "Sending..." : "Send magic link"}

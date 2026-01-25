@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { StatusBadge } from "@/app/components/StatusBadge";
 
 export default function SubmissionDetailClient({
   data,
@@ -34,22 +35,8 @@ export default function SubmissionDetailClient({
         <h1 className="text-3xl font-extrabold text-rw-ink">{data.name}</h1>
         <p className="text-sm text-rw-ink/70">{new Date(data.created_at).toLocaleString()}</p>
         <div className="flex items-center gap-2">
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              data.feedback_type === "positive"
-                ? "bg-rw-lavender-1 text-rw-purple"
-                : "bg-rw-mist text-rw-blue"
-            }`}
-          >
-            {data.feedback_type}
-          </span>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              data.is_read ? "bg-rw-cloud text-rw-ink/80" : "bg-rw-coral/10 text-rw-red"
-            }`}
-          >
-            {data.is_read ? "Read" : "New"}
-          </span>
+          <StatusBadge type="feedback_type" value={data.feedback_type} />
+          <StatusBadge type="read_status" value={data.is_read} />
         </div>
       </motion.div>
 
@@ -59,7 +46,7 @@ export default function SubmissionDetailClient({
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.2 }}
       >
-        <p className="text-sm font-semibold text-rw-ink">Recipient WhatsApp</p>
+        <p className="text-sm font-semibold text-rw-ink">Subject&apos;s WhatsApp</p>
         <p className="text-sm text-rw-ink/80">{data.whatsapp || "Not provided"}</p>
       </motion.div>
 
