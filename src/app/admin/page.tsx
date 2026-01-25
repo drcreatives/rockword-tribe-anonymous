@@ -27,6 +27,7 @@ export default function AdminHome() {
   const [view, setView] = useState<ViewMode>("grid");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const unreadCount = submissions.filter((s) => !s.is_read).length;
 
@@ -48,6 +49,7 @@ export default function AdminHome() {
   const fetchSubmissions = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setExportError(null);
 
     let query = supabase
       .from("submissions")
@@ -110,7 +112,7 @@ export default function AdminHome() {
       URL.revokeObjectURL(downloadUrl);
     } catch (err) {
       console.error("Error exporting submissions:", err);
-      setError("Failed to export CSV. Please try again.");
+      setExportError("Failed to export CSV. Please try again.");
     }
   };
 
@@ -123,7 +125,7 @@ export default function AdminHome() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-rw-ink/60">Overview</p>
             <h2 className="text-2xl font-extrabold text-rw-ink">Feedback submissions</h2>
-            <p className="text-sm text-rw-ink/70">Real-time updates with filters and export.</p>
+            <p className="text-sm text-rw-ink/70">Real-time updates with filters and export (latest 100).</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <div className="flex items-center gap-2 rounded-rw border border-rw-lavender-1 bg-rw-white px-3 py-2 text-sm text-rw-ink">
@@ -179,11 +181,16 @@ export default function AdminHome() {
                 List
               </button>
             </div>
-            <button
-              onClick={handleExport}              aria-label="Export submissions as CSV"              className="rounded-rw bg-rw-blue px-4 py-2 text-sm font-semibold text-rw-white hover:opacity-90"
-            >
-              Export CSV
-            </button>
+            <div className="flex flex-col items-start gap-2">
+              <button
+                onClick={handleExport}
+                aria-label="Export submissions as CSV"
+                className="rounded-rw bg-rw-blue px-4 py-2 text-sm font-semibold text-rw-white shadow-rw-ui transition hover:opacity-90"
+              >
+                Export CSV
+              </button>
+              {exportError && <p className="text-xs text-rw-red">{exportError}</p>}
+            </div>
           </div>
         </div>
       </section>

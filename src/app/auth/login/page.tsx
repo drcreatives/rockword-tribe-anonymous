@@ -1,27 +1,24 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
-
-  // Display auth callback errors
-  useEffect(() => {
-    if (typeof window === "undefined") return;
+  const initialError = (() => {
+    if (typeof window === "undefined") return { status: "idle" as const, message: "" };
     const params = new URLSearchParams(window.location.search);
     const errorParam = params.get("error");
-    if (errorParam) {
-      setStatus("error");
-      const friendlyMessage = errorParam === "missing_code"
-        ? "Authentication code is missing. Please try again."
-        : decodeURIComponent(errorParam.replace(/\+/g, " "));
-      setErrorMessage(friendlyMessage);
-    }
-  }, []);
+    if (!errorParam) return { status: "idle" as const, message: "" };
+    const message = errorParam === "missing_code"
+      ? "Authentication code is missing. Please try again."
+      : errorParam.replace(/\+/g, " ");
+    return { status: "error" as const, message };
+  })();
+
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(initialError.status);
+  const [errorMessage, setErrorMessage] = useState(initialError.message);
 
   const handleMagicLinkSubmit = async (e: FormEvent) => {
     e.preventDefault();

@@ -1,33 +1,37 @@
-type StatusBadgeProps = {
-  type: "feedback_type" | "read_status";
-  value: "positive" | "negative" | boolean;
+type FeedbackBadgeProps = {
+  type: "feedback_type";
+  value: "positive" | "negative";
 };
 
-export function StatusBadge({ type, value }: StatusBadgeProps) {
-  if (type === "feedback_type") {
-    const feedbackType = value as "positive" | "negative";
+type ReadBadgeProps = {
+  type: "read_status";
+  value: boolean;
+};
+
+type StatusBadgeProps = FeedbackBadgeProps | ReadBadgeProps;
+
+export function StatusBadge(props: StatusBadgeProps) {
+  if (props.type === "feedback_type") {
     return (
       <span
         className={`rounded-full px-3 py-1 text-xs font-semibold ${
-          feedbackType === "positive"
+          props.value === "positive"
             ? "bg-rw-lavender-1 text-rw-purple"
             : "bg-rw-mist text-rw-blue"
         }`}
       >
-        {feedbackType}
+        {props.value}
       </span>
     );
   }
 
-  // read_status
-  const isRead = value as boolean;
   return (
     <span
       className={`rounded-full px-3 py-1 text-xs font-semibold ${
-        isRead ? "bg-rw-cloud text-rw-ink/80" : "bg-rw-coral/10 text-rw-red"
+        props.value ? "bg-rw-cloud text-rw-ink/80" : "bg-rw-coral/10 text-rw-red"
       }`}
     >
-      {isRead ? "Read" : "New"}
+      {props.value ? "Read" : "New"}
     </span>
   );
 }
