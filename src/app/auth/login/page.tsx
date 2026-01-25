@@ -19,7 +19,7 @@ export default function LoginPage() {
     }
     
     // Safely decode URI component with fallback
-    let message = errorParam;
+    let message: string;
     try {
       message = decodeURIComponent(errorParam.replace(/\+/g, " "));
     } catch {
