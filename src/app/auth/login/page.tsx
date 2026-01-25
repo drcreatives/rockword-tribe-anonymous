@@ -1,27 +1,27 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
   // Display auth callback errors
   useEffect(() => {
-    const errorParam = searchParams.get("error");
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const errorParam = params.get("error");
     if (errorParam) {
       setStatus("error");
-      const friendlyMessage = errorParam === "missing_code" 
+      const friendlyMessage = errorParam === "missing_code"
         ? "Authentication code is missing. Please try again."
         : decodeURIComponent(errorParam.replace(/\+/g, " "));
       setErrorMessage(friendlyMessage);
     }
-  }, [searchParams]);
+  }, []);
 
   const handleMagicLinkSubmit = async (e: FormEvent) => {
     e.preventDefault();
