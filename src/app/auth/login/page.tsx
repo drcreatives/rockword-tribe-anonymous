@@ -10,9 +10,22 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search);
     const errorParam = params.get("error");
     if (!errorParam) return { status: "idle" as const, message: "" };
-    const message = errorParam === "missing_code"
-      ? "Authentication code is missing. Please try again."
-      : errorParam.replace(/\+/g, " ");
+    
+    if (errorParam === "missing_code") {
+      return { 
+        status: "error" as const, 
+        message: "Authentication code is missing. Please try again." 
+      };
+    }
+    
+    // Safely decode URI component with fallback
+    let message = errorParam;
+    try {
+      message = decodeURIComponent(errorParam.replace(/\+/g, " "));
+    } catch {
+      // If decoding fails, use the original with + replaced
+      message = errorParam.replace(/\+/g, " ");
+    }
     return { status: "error" as const, message };
   })();
 

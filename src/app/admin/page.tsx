@@ -91,6 +91,7 @@ export default function AdminHome() {
   }, [supabase, fetchSubmissions]);
 
   const handleExport = async () => {
+    setExportError(null);
     const params = new URLSearchParams();
     if (startDate) params.append("startDate", startDate);
     if (endDate) params.append("endDate", endDate);
