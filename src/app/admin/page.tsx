@@ -100,7 +100,7 @@ export default function AdminHome() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-rw-cloud bg-rw-white/90 p-5">
+      <section className="rounded-2xl border border-rw-lavender-1 bg-rw-white/90 p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-rw-ink/60">Overview</p>
@@ -108,11 +108,11 @@ export default function AdminHome() {
             <p className="text-sm text-rw-ink/70">Real-time updates with filters and export.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <div className="flex items-center gap-2 rounded-rw border border-rw-cloud bg-rw-white px-3 py-2 text-sm text-rw-ink">
+            <div className="flex items-center gap-2 rounded-rw border border-rw-lavender-1 bg-rw-white px-3 py-2 text-sm text-rw-ink">
               <span className="font-semibold">Total:</span>
               <span>{submissions.length}</span>
             </div>
-            <div className="flex items-center gap-2 rounded-rw border border-rw-cloud bg-rw-white px-3 py-2 text-sm text-rw-ink">
+            <div className="flex items-center gap-2 rounded-rw border border-rw-lavender-1 bg-rw-white px-3 py-2 text-sm text-rw-ink">
               <span className="font-semibold">Unread:</span>
               <span>{unreadCount}</span>
             </div>
@@ -126,7 +126,7 @@ export default function AdminHome() {
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="rounded-rw border border-rw-cloud bg-rw-white px-3 py-2 text-sm text-rw-ink focus:border-rw-blue focus:outline-none"
+              className="rounded-rw border border-rw-lavender-1 bg-rw-white px-3 py-2 text-sm text-rw-ink focus:border-rw-blue focus:outline-none"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -135,11 +135,11 @@ export default function AdminHome() {
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="rounded-rw border border-rw-cloud bg-rw-white px-3 py-2 text-sm text-rw-ink focus:border-rw-blue focus:outline-none"
+              className="rounded-rw border border-rw-lavender-1 bg-rw-white px-3 py-2 text-sm text-rw-ink focus:border-rw-blue focus:outline-none"
             />
           </div>
           <div className="flex items-end gap-3">
-            <div className="inline-flex rounded-rw border border-rw-cloud bg-rw-white p-1 shadow-rw-ui">
+            <div className="inline-flex rounded-rw border border-rw-cloud bg-rw-white p-1">
               <button
                 onClick={() => setView("grid")}
                 className={`rounded-md px-3 py-2 text-sm font-semibold ${
@@ -159,7 +159,7 @@ export default function AdminHome() {
             </div>
             <button
               onClick={handleExport}
-              className="rounded-rw bg-rw-blue px-4 py-2 text-sm font-semibold text-rw-white shadow-rw-ui hover:opacity-90"
+              className="rounded-rw bg-rw-blue px-4 py-2 text-sm font-semibold text-rw-white hover:opacity-90"
             >
               Export CSV
             </button>
@@ -167,7 +167,7 @@ export default function AdminHome() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-rw-cloud bg-rw-white/90 p-5">
+      <section className="rounded-2xl border border-rw-lavender-1 bg-rw-white/90 p-5">
         {loading ? (
           <p className="text-sm text-rw-ink/70">Loading submissions...</p>
         ) : error ? (
@@ -175,7 +175,7 @@ export default function AdminHome() {
         ) : submissions.length === 0 ? (
           <p className="text-sm text-rw-ink/70">No submissions yet.</p>
         ) : view === "list" ? (
-          <div className="overflow-hidden rounded-2xl border border-rw-cloud">
+          <div className="overflow-hidden rounded-2xl border border-rw-lavender-1">
             <table className="min-w-full bg-white text-left text-sm text-rw-ink">
               <thead className="bg-rw-mist text-xs font-semibold uppercase tracking-wide text-rw-ink/70">
                 <tr>
@@ -189,7 +189,7 @@ export default function AdminHome() {
               </thead>
               <tbody>
                 {submissions.map((item) => (
-                  <tr key={item.id} className="border-t border-rw-cloud/60">
+                  <tr key={item.id} className="border-t border-rw-lavender-1/60">
                     <td className="px-4 py-3 text-rw-ink/80">{formatDate(item.created_at)}</td>
                     <td className="px-4 py-3">
                       <span
@@ -236,7 +236,7 @@ export default function AdminHome() {
             {submissions.map((item) => (
               <motion.div
                 key={item.id}
-                className="flex h-full flex-col rounded-2xl border border-rw-cloud bg-white p-4"
+                className="flex h-full flex-col rounded-2xl border border-rw-lavender-1 bg-white p-4"
                 variants={itemVariants}
                 whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
                 whileTap={{ scale: 0.98 }}

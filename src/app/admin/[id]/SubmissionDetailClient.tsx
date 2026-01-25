@@ -19,7 +19,7 @@ export default function SubmissionDetailClient({
 }) {
   return (
     <motion.div
-      className="space-y-5 rounded-2xl border border-rw-cloud bg-rw-white/90 p-6"
+      className="space-y-5 rounded-2xl border border-rw-lavender-1 bg-rw-white/90 p-6"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
@@ -54,7 +54,7 @@ export default function SubmissionDetailClient({
       </motion.div>
 
       <motion.div
-        className="space-y-2 rounded-xl border border-rw-cloud bg-white p-4"
+        className="space-y-2 rounded-xl border border-rw-lavender-1 bg-white p-4"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.2 }}
@@ -64,7 +64,7 @@ export default function SubmissionDetailClient({
       </motion.div>
 
       <motion.div
-        className="space-y-2 rounded-xl border border-rw-cloud bg-white p-4"
+        className="space-y-2 rounded-xl border border-rw-lavender-1 bg-white p-4"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.3 }}
@@ -91,7 +91,7 @@ export default function SubmissionDetailClient({
         </form>
         <motion.a
           href="/admin"
-          className="rounded-rw border border-rw-cloud px-4 py-2 text-sm font-semibold text-rw-ink hover:bg-rw-cloud"
+          className="rounded-rw border border-rw-lavender-1 px-4 py-2 text-sm font-semibold text-rw-ink hover:bg-rw-cloud"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
