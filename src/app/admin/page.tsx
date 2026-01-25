@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { StatusBadge } from "../components/StatusBadge";
 
 type Submission = {
   id: string;
@@ -44,14 +45,15 @@ export default function AdminHome() {
     visible: { opacity: 1, y: 0 },
   };
 
-  const fetchSubmissions = async () => {
+  const fetchSubmissions = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     let query = supabase
       .from("submissions")
       .select("id, feedback_type, name, whatsapp, message, is_read, created_at")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(100); // Add pagination limit
 
     if (startDate) {
       query = query.gte("created_at", `${startDate}T00:00:00Z`);
@@ -67,12 +69,11 @@ export default function AdminHome() {
       setSubmissions(data || []);
     }
     setLoading(false);
-  };
+  }, [supabase, startDate, endDate]);
 
   useEffect(() => {
     fetchSubmissions();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startDate, endDate]);
+  }, [fetchSubmissions]);
 
   useEffect(() => {
     const channel = supabase
@@ -85,15 +86,32 @@ export default function AdminHome() {
     return () => {
       supabase.removeChannel(channel);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [supabase, fetchSubmissions]);
 
-  const handleExport = () => {
+  const handleExport = async () => {
     const params = new URLSearchParams();
     if (startDate) params.append("startDate", startDate);
     if (endDate) params.append("endDate", endDate);
     const url = `/api/submissions/export${params.toString() ? `?${params.toString()}` : ""}`;
-    window.open(url, "_blank");
+    
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error("Failed to export submissions");
+      }
+      const blob = await response.blob();
+      const downloadUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = downloadUrl;
+      a.download = `submissions-${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(downloadUrl);
+    } catch (err) {
+      console.error("Error exporting submissions:", err);
+      setError("Failed to export CSV. Please try again.");
+    }
   };
 
   const formatDate = (iso: string) => new Date(iso).toLocaleString();
@@ -142,6 +160,8 @@ export default function AdminHome() {
             <div className="inline-flex rounded-rw border border-rw-cloud bg-rw-white p-1">
               <button
                 onClick={() => setView("grid")}
+                aria-pressed={view === "grid"}
+                aria-label="Grid view"
                 className={`rounded-md px-3 py-2 text-sm font-semibold ${
                   view === "grid" ? "bg-rw-blue text-rw-white" : "text-rw-ink"
                 }`}
@@ -150,6 +170,8 @@ export default function AdminHome() {
               </button>
               <button
                 onClick={() => setView("list")}
+                aria-pressed={view === "list"}
+                aria-label="List view"
                 className={`rounded-md px-3 py-2 text-sm font-semibold ${
                   view === "list" ? "bg-rw-blue text-rw-white" : "text-rw-ink"
                 }`}
@@ -158,8 +180,7 @@ export default function AdminHome() {
               </button>
             </div>
             <button
-              onClick={handleExport}
-              className="rounded-rw bg-rw-blue px-4 py-2 text-sm font-semibold text-rw-white hover:opacity-90"
+              onClick={handleExport}              aria-label="Export submissions as CSV"              className="rounded-rw bg-rw-blue px-4 py-2 text-sm font-semibold text-rw-white hover:opacity-90"
             >
               Export CSV
             </button>
@@ -181,7 +202,7 @@ export default function AdminHome() {
                 <tr>
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Recipient</th>
+                  <th className="px-4 py-3">Subject</th>
                   <th className="px-4 py-3">WhatsApp</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Action</th>
@@ -192,26 +213,12 @@ export default function AdminHome() {
                   <tr key={item.id} className="border-t border-rw-lavender-1/60">
                     <td className="px-4 py-3 text-rw-ink/80">{formatDate(item.created_at)}</td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          item.feedback_type === "positive"
-                            ? "bg-rw-lavender-1 text-rw-purple"
-                            : "bg-rw-mist text-rw-blue"
-                        }`}
-                      >
-                        {item.feedback_type}
-                      </span>
+                      <StatusBadge type="feedback_type" value={item.feedback_type} />
                     </td>
                     <td className="px-4 py-3 font-semibold">{item.name}</td>
                     <td className="px-4 py-3 text-rw-ink/70">{item.whatsapp || "—"}</td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          item.is_read ? "bg-rw-cloud text-rw-ink/80" : "bg-rw-coral/10 text-rw-red"
-                        }`}
-                      >
-                        {item.is_read ? "Read" : "New"}
-                      </span>
+                      <StatusBadge type="read_status" value={item.is_read} />
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Link
@@ -249,25 +256,11 @@ export default function AdminHome() {
                     <h3 className="text-lg font-bold text-rw-ink">{item.name}</h3>
                     <p className="text-sm text-rw-ink/70">{item.whatsapp || "No WhatsApp"}</p>
                   </div>
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      item.feedback_type === "positive"
-                        ? "bg-rw-lavender-1 text-rw-purple"
-                        : "bg-rw-mist text-rw-blue"
-                    }`}
-                  >
-                    {item.feedback_type}
-                  </span>
+                  <StatusBadge type="feedback_type" value={item.feedback_type} />
                 </div>
                 <p className="mt-3 line-clamp-4 text-sm text-rw-ink/80">{item.message}</p>
                 <div className="mt-auto flex items-center justify-between pt-4">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      item.is_read ? "bg-rw-cloud text-rw-ink/80" : "bg-rw-coral/10 text-rw-red"
-                    }`}
-                  >
-                    {item.is_read ? "Read" : "New"}
-                  </span>
+                  <StatusBadge type="read_status" value={item.is_read} />
                   <Link
                     href={`/admin/${item.id}`}
                     className="text-sm font-semibold text-rw-blue hover:underline"
