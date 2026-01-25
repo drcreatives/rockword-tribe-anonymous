@@ -23,7 +23,7 @@ export default function Home() {
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: "easeOut" },
+      transition: { duration: 0.6 },
     },
   };
 
@@ -40,7 +40,7 @@ export default function Home() {
           variants={itemVariants}
           className="rounded-[18px] bg-rw-white p-10 shadow-rw-ui"
         >
-          <p className="text-[12px] font-medium uppercase tracking-[var(--rw-tracking-wide)] text-rw-purple">
+          <p className="text-[12px] font-medium uppercase tracking-rw-wide text-rw-purple">
             Tribe Anonymous
           </p>
           <h1 className="mt-4 text-5xl font-black leading-tight md:text-6xl">
@@ -68,7 +68,7 @@ export default function Home() {
                 <span className="text-2xl">✨</span>
               </div>
               <div className="flex-1">
-                <p className="text-[12px] font-medium uppercase tracking-[var(--rw-tracking-wide)] text-rw-purple">
+                <p className="text-[12px] font-medium uppercase tracking-rw-wide text-rw-purple">
                   Encouragement
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold">Positive Feedback</h2>
@@ -91,7 +91,7 @@ export default function Home() {
                 <span className="text-2xl">💡</span>
               </div>
               <div className="flex-1">
-                <p className="text-[12px] font-medium uppercase tracking-[var(--rw-tracking-wide)] text-rw-blue">
+                <p className="text-[12px] font-medium uppercase tracking-rw-wide text-rw-blue">
                   Growth
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold">Constructive Feedback</h2>
