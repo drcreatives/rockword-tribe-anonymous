@@ -9,7 +9,7 @@ export async function createSupabaseServerClient() {
     throw new Error("Missing Supabase environment variables");
   }
 
-  const cookieStore = await cookies();
+  const cookieStore = cookies();
 
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -17,10 +17,20 @@ export async function createSupabaseServerClient() {
         return cookieStore.get(name)?.value;
       },
       set(name, value, options) {
-        cookieStore.set({ name, value, ...options });
+        try {
+          cookieStore.set(name, value, options);
+        } catch (error) {
+          // Cookie set failed - this can happen in certain contexts
+          console.error("Failed to set cookie:", error);
+        }
       },
       remove(name, options) {
-        cookieStore.set({ name, value: "", ...options, maxAge: 0 });
+        try {
+          cookieStore.delete(name);
+        } catch (error) {
+          // Cookie delete failed - this can happen in certain contexts
+          console.error("Failed to delete cookie:", error);
+        }
       },
     },
   });
