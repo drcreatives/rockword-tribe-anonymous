@@ -27,6 +27,7 @@ export default function AdminHome() {
   const [view, setView] = useState<ViewMode>("grid");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [feedbackTypeFilter, setFeedbackTypeFilter] = useState<"all" | "positive" | "negative">("all");
   const [exportError, setExportError] = useState<string | null>(null);
 
   const unreadCount = submissions.filter((s) => !s.is_read).length;
@@ -63,6 +64,9 @@ export default function AdminHome() {
     if (endDate) {
       query = query.lte("created_at", `${endDate}T23:59:59Z`);
     }
+    if (feedbackTypeFilter !== "all") {
+      query = query.eq("feedback_type", feedbackTypeFilter);
+    }
 
     const { data, error } = await query;
     if (error) {
@@ -71,7 +75,7 @@ export default function AdminHome() {
       setSubmissions(data || []);
     }
     setLoading(false);
-  }, [supabase, startDate, endDate]);
+  }, [supabase, startDate, endDate, feedbackTypeFilter]);
 
   useEffect(() => {
     fetchSubmissions();
@@ -91,6 +95,7 @@ export default function AdminHome() {
   }, [supabase, fetchSubmissions]);
 
   const handleExport = async () => {
+    setExportError(null);
     const params = new URLSearchParams();
     if (startDate) params.append("startDate", startDate);
     if (endDate) params.append("endDate", endDate);
@@ -157,6 +162,35 @@ export default function AdminHome() {
               onChange={(e) => setEndDate(e.target.value)}
               className="rounded-rw border border-rw-lavender-1 bg-rw-white px-3 py-2 text-sm text-rw-ink focus:border-rw-blue focus:outline-none"
             />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium text-rw-ink">Feedback type</label>
+            <div className="grid grid-cols-3 rounded-rw border border-rw-cloud bg-rw-white p-1">
+              <button
+                onClick={() => setFeedbackTypeFilter("all")}
+                className={`rounded-md px-3 py-2 text-xs font-semibold transition ${
+                  feedbackTypeFilter === "all" ? "bg-rw-blue text-rw-white" : "text-rw-ink"
+                }`}
+              >
+                All
+              </button>
+              <button
+                onClick={() => setFeedbackTypeFilter("positive")}
+                className={`rounded-md px-3 py-2 text-xs font-semibold transition ${
+                  feedbackTypeFilter === "positive" ? "bg-rw-purple text-rw-white" : "text-rw-ink"
+                }`}
+              >
+                Positive
+              </button>
+              <button
+                onClick={() => setFeedbackTypeFilter("negative")}
+                className={`rounded-md px-3 py-2 text-xs font-semibold transition ${
+                  feedbackTypeFilter === "negative" ? "bg-rw-blue text-rw-white" : "text-rw-ink"
+                }`}
+              >
+                Negative
+              </button>
+            </div>
           </div>
           <div className="flex items-end gap-3">
             <div className="inline-flex rounded-rw border border-rw-cloud bg-rw-white p-1">
