@@ -9,7 +9,7 @@ export async function createSupabaseServerClient() {
     throw new Error("Missing Supabase environment variables");
   }
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
