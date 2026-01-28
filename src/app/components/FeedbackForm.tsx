@@ -288,7 +288,7 @@ export function FeedbackForm({ isOpen, onClose }: FeedbackFormProps) {
                   </button>
                   <button
                     type="submit"
-                    disabled={isSubmitting || !isStage2Unlocked || (constructive_feedback && !isStage3Unlocked)}
+                    disabled={isSubmitting || !isStage2Unlocked || (!!constructive_feedback?.trim() && !isStage3Unlocked)}
                     className={`flex-1 rounded-rw px-6 py-3 font-medium text-rw-white shadow-rw-ui transition-opacity disabled:opacity-50 sm:flex-none ${themeClass}`}
                   >
                     {isSubmitting ? "Submitting..." : "Submit"}
