@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { FeedbackForm } from "./components/FeedbackForm";
 
 export default function Home() {
@@ -40,6 +41,23 @@ export default function Home() {
           variants={itemVariants}
           className="rounded-[18px] bg-rw-white p-10 shadow-rw-ui"
         >
+          {/* Rockword Logo */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="mb-6 flex justify-center"
+          >
+            <Image
+              src="/rockword-logo-arc-orientation.svg"
+              alt="Rockword Logo"
+              width={120}
+              height={80}
+              priority
+              className="h-16 w-auto drop-shadow-rw-soft md:h-20"
+            />
+          </motion.div>
+          
           <p className="text-[12px] font-medium uppercase tracking-rw-wide text-rw-purple">
             Tribe Anonymous
           </p>

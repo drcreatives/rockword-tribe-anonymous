@@ -17,6 +17,9 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Rockword Tribe Anonymous",
   description: "Feedback intake and admin dashboard for Rockword / Tribe Anonymous.",
+  icons: {
+    icon: '/rockword-favicon.svg',
+  },
 };
 
 export default function RootLayout({
