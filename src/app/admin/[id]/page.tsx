@@ -18,7 +18,7 @@ export default async function SubmissionDetail({ params }: { params: Promise<{ i
 
   const { data, error } = await supabase
     .from("submissions")
-    .select("id, feedback_type, name, whatsapp, message, is_read, created_at")
+    .select("id, name, whatsapp, appreciation, constructive_feedback, encouragement, is_read, created_at")
     .eq("id", id)
     .single();
 

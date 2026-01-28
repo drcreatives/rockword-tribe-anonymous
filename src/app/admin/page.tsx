@@ -8,10 +8,11 @@ import { StatusBadge } from "../components/StatusBadge";
 
 type Submission = {
   id: string;
-  feedback_type: "positive" | "negative";
   name: string;
   whatsapp: string | null;
-  message: string;
+  appreciation: string;
+  constructive_feedback: string | null;
+  encouragement: string | null;
   is_read: boolean;
   created_at: string;
 };
@@ -27,7 +28,6 @@ export default function AdminHome() {
   const [view, setView] = useState<ViewMode>("grid");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [feedbackTypeFilter, setFeedbackTypeFilter] = useState<"all" | "positive" | "negative">("all");
   const [exportError, setExportError] = useState<string | null>(null);
 
   const unreadCount = submissions.filter((s) => !s.is_read).length;
@@ -54,7 +54,9 @@ export default function AdminHome() {
 
     let query = supabase
       .from("submissions")
-      .select("id, feedback_type, name, whatsapp, message, is_read, created_at")
+      .select(
+        "id, name, whatsapp, appreciation, constructive_feedback, encouragement, is_read, created_at"
+      )
       .order("created_at", { ascending: false })
       .limit(100); // Add pagination limit
 
@@ -64,9 +66,6 @@ export default function AdminHome() {
     if (endDate) {
       query = query.lte("created_at", `${endDate}T23:59:59Z`);
     }
-    if (feedbackTypeFilter !== "all") {
-      query = query.eq("feedback_type", feedbackTypeFilter);
-    }
 
     const { data, error } = await query;
     if (error) {
@@ -75,7 +74,7 @@ export default function AdminHome() {
       setSubmissions(data || []);
     }
     setLoading(false);
-  }, [supabase, startDate, endDate, feedbackTypeFilter]);
+  }, [supabase, startDate, endDate]);
 
   useEffect(() => {
     fetchSubmissions();
@@ -163,35 +162,6 @@ export default function AdminHome() {
               className="rounded-rw border border-rw-lavender-1 bg-rw-white px-3 py-2 text-sm text-rw-ink focus:border-rw-blue focus:outline-none"
             />
           </div>
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-rw-ink">Feedback type</label>
-            <div className="grid grid-cols-3 rounded-rw border border-rw-cloud bg-rw-white p-1">
-              <button
-                onClick={() => setFeedbackTypeFilter("all")}
-                className={`rounded-md px-3 py-2 text-xs font-semibold transition ${
-                  feedbackTypeFilter === "all" ? "bg-rw-blue text-rw-white" : "text-rw-ink"
-                }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setFeedbackTypeFilter("positive")}
-                className={`rounded-md px-3 py-2 text-xs font-semibold transition ${
-                  feedbackTypeFilter === "positive" ? "bg-rw-purple text-rw-white" : "text-rw-ink"
-                }`}
-              >
-                Positive
-              </button>
-              <button
-                onClick={() => setFeedbackTypeFilter("negative")}
-                className={`rounded-md px-3 py-2 text-xs font-semibold transition ${
-                  feedbackTypeFilter === "negative" ? "bg-rw-blue text-rw-white" : "text-rw-ink"
-                }`}
-              >
-                Negative
-              </button>
-            </div>
-          </div>
           <div className="flex items-end gap-3">
             <div className="inline-flex rounded-rw border border-rw-cloud bg-rw-white p-1">
               <button
@@ -242,9 +212,9 @@ export default function AdminHome() {
               <thead className="bg-rw-mist text-xs font-semibold uppercase tracking-wide text-rw-ink/70">
                 <tr>
                   <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Subject</th>
-                  <th className="px-4 py-3">WhatsApp</th>
+                  <th className="px-4 py-3">Name</th>
+                  <th className="px-4 py-3">Appreciation</th>
+                  <th className="px-4 py-3">Constructive Feedback</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Action</th>
                 </tr>
@@ -252,12 +222,12 @@ export default function AdminHome() {
               <tbody>
                 {submissions.map((item) => (
                   <tr key={item.id} className="border-t border-rw-lavender-1/60">
-                    <td className="px-4 py-3 text-rw-ink/80">{formatDate(item.created_at)}</td>
-                    <td className="px-4 py-3">
-                      <StatusBadge type="feedback_type" value={item.feedback_type} />
-                    </td>
+                    <td className="px-4 py-3 text-rw-ink/80 whitespace-nowrap">{formatDate(item.created_at)}</td>
                     <td className="px-4 py-3 font-semibold">{item.name}</td>
-                    <td className="px-4 py-3 text-rw-ink/70">{item.whatsapp || "—"}</td>
+                    <td className="px-4 py-3 text-rw-ink/70 max-w-xs truncate">{item.appreciation}</td>
+                    <td className="px-4 py-3 text-rw-ink/70 max-w-xs truncate">
+                      {item.constructive_feedback || "—"}
+                    </td>
                     <td className="px-4 py-3">
                       <StatusBadge type="read_status" value={item.is_read} />
                     </td>
@@ -289,17 +259,48 @@ export default function AdminHome() {
                 whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
                 whileTap={{ scale: 0.98 }}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-rw-ink/60">
-                      {formatDate(item.created_at)}
-                    </span>
-                    <h3 className="text-lg font-bold text-rw-ink">{item.name}</h3>
-                    <p className="text-sm text-rw-ink/70">{item.whatsapp || "No WhatsApp"}</p>
-                  </div>
-                  <StatusBadge type="feedback_type" value={item.feedback_type} />
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-rw-ink/60">
+                    {formatDate(item.created_at)}
+                  </span>
+                  <h3 className="text-lg font-bold text-rw-ink">{item.name}</h3>
+                  {item.whatsapp && (
+                    <p className="text-sm text-rw-ink/70">{item.whatsapp}</p>
+                  )}
                 </div>
-                <p className="mt-3 line-clamp-4 text-sm text-rw-ink/80">{item.message}</p>
+
+                {/* Appreciation */}
+                <div className="mt-4 space-y-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-rw-purple">
+                      Appreciation
+                    </p>
+                    <p className="mt-1 line-clamp-3 text-sm text-rw-ink/80">{item.appreciation}</p>
+                  </div>
+
+                  {/* Constructive Feedback */}
+                  {item.constructive_feedback && (
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-rw-blue">
+                        Constructive Feedback
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-sm text-rw-ink/80">
+                        {item.constructive_feedback}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Encouragement */}
+                  {item.encouragement && (
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-rw-purple">
+                        Encouragement
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-sm text-rw-ink/80">{item.encouragement}</p>
+                    </div>
+                  )}
+                </div>
+
                 <div className="mt-auto flex items-center justify-between pt-4">
                   <StatusBadge type="read_status" value={item.is_read} />
                   <Link

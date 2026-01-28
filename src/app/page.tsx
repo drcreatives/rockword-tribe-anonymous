@@ -6,7 +6,7 @@ import Image from "next/image";
 import { FeedbackForm } from "./components/FeedbackForm";
 
 export default function Home() {
-  const [activeForm, setActiveForm] = useState<"positive" | "negative" | null>(null);
+  const [isFeedbackFormOpen, setIsFeedbackFormOpen] = useState(false);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -69,69 +69,65 @@ export default function Home() {
           </p>
         </motion.div>
 
-        {/* Feedback Cards */}
+        {/* How It Works Section */}
         <motion.div
           variants={itemVariants}
-          className="grid w-full max-w-4xl gap-4 sm:grid-cols-2"
+          className="w-full max-w-3xl rounded-[18px] bg-rw-white/50 p-8 backdrop-blur-sm"
         >
-          {/* Positive Feedback Card */}
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => setActiveForm("positive")}
-            className="rounded-[18px] bg-rw-white p-6 text-left shadow-rw-ui transition-shadow hover:shadow-rw-soft"
-          >
-            <div className="flex items-start gap-4">
-              <div className="rounded-rw bg-rw-lavender-1 p-3">
-                <span className="text-2xl">✨</span>
+          <h2 className="text-xl font-semibold text-rw-ink">How to Share Feedback</h2>
+          <div className="mt-6 space-y-4 text-left">
+            <div className="flex gap-4">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-rw-purple text-white font-bold">
+                1
               </div>
-              <div className="flex-1">
-                <p className="text-[12px] font-medium uppercase tracking-rw-wide text-rw-purple">
-                  Encouragement
-                </p>
-                <h2 className="mt-2 text-2xl font-semibold">Positive Feedback</h2>
-                <p className="mt-2 text-sm text-rw-ink/70">
-                  Share affirmations and appreciation.
+              <div>
+                <h3 className="font-semibold text-rw-ink">Share What You Appreciate</h3>
+                <p className="mt-1 text-sm text-rw-ink/70">
+                  Start by sharing something positive or encouraging about the person.
                 </p>
               </div>
             </div>
-          </motion.button>
-
-          {/* Constructive Feedback Card */}
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => setActiveForm("negative")}
-            className="rounded-[18px] bg-rw-white p-6 text-left shadow-rw-ui transition-shadow hover:shadow-rw-soft"
-          >
-            <div className="flex items-start gap-4">
-              <div className="rounded-rw bg-rw-mist p-3">
-                <span className="text-2xl">💡</span>
+            <div className="flex gap-4">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-rw-blue text-white font-bold">
+                2
               </div>
-              <div className="flex-1">
-                <p className="text-[12px] font-medium uppercase tracking-rw-wide text-rw-blue">
-                  Growth
-                </p>
-                <h2 className="mt-2 text-2xl font-semibold">Constructive Feedback</h2>
-                <p className="mt-2 text-sm text-rw-ink/70">
-                  Share ideas for improvement.
+              <div>
+                <h3 className="font-semibold text-rw-ink">Add Constructive Feedback (Optional)</h3>
+                <p className="mt-1 text-sm text-rw-ink/70">
+                  If you&apos;d like, share suggestions for growth or improvement.
                 </p>
               </div>
             </div>
-          </motion.button>
+            <div className="flex gap-4">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-rw-purple text-white font-bold">
+                3
+              </div>
+              <div>
+                <h3 className="font-semibold text-rw-ink">End with Encouragement (If Step 2)</h3>
+                <p className="mt-1 text-sm text-rw-ink/70">
+                  If you included constructive feedback, wrap up with something encouraging.
+                </p>
+              </div>
+            </div>
+          </div>
         </motion.div>
+
+        {/* Unified Feedback Button */}
+        <motion.button
+          variants={itemVariants}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={() => setIsFeedbackFormOpen(true)}
+          className="rounded-rw bg-gradient-to-br from-rw-purple to-rw-blue px-12 py-4 text-lg font-semibold text-rw-white shadow-rw-ui transition-shadow hover:shadow-rw-soft"
+        >
+          Open Feedback Form
+        </motion.button>
       </motion.section>
 
-      {/* Feedback Forms */}
+      {/* Feedback Form */}
       <FeedbackForm
-        feedbackType="positive"
-        isOpen={activeForm === "positive"}
-        onClose={() => setActiveForm(null)}
-      />
-      <FeedbackForm
-        feedbackType="negative"
-        isOpen={activeForm === "negative"}
-        onClose={() => setActiveForm(null)}
+        isOpen={isFeedbackFormOpen}
+        onClose={() => setIsFeedbackFormOpen(false)}
       />
     </main>
   );

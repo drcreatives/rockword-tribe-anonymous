@@ -9,10 +9,11 @@ export default function SubmissionDetailClient({
 }: {
   data: {
     id: string;
-    feedback_type: "positive" | "negative";
     name: string;
     whatsapp: string | null;
-    message: string;
+    appreciation: string;
+    constructive_feedback: string | null;
+    encouragement: string | null;
     is_read: boolean;
     created_at: string;
   };
@@ -35,36 +36,64 @@ export default function SubmissionDetailClient({
         <h1 className="text-3xl font-extrabold text-rw-ink">{data.name}</h1>
         <p className="text-sm text-rw-ink/70">{new Date(data.created_at).toLocaleString()}</p>
         <div className="flex items-center gap-2">
-          <StatusBadge type="feedback_type" value={data.feedback_type} />
           <StatusBadge type="read_status" value={data.is_read} />
         </div>
       </motion.div>
 
+      {data.whatsapp && (
+        <motion.div
+          className="space-y-2 rounded-xl border border-rw-lavender-1 bg-white p-4"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <p className="text-sm font-semibold text-rw-ink">WhatsApp</p>
+          <p className="text-sm text-rw-ink/80">{data.whatsapp}</p>
+        </motion.div>
+      )}
+
+      {/* Appreciation */}
       <motion.div
         className="space-y-2 rounded-xl border border-rw-lavender-1 bg-white p-4"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.2 }}
       >
-        <p className="text-sm font-semibold text-rw-ink">Subject&apos;s WhatsApp</p>
-        <p className="text-sm text-rw-ink/80">{data.whatsapp || "Not provided"}</p>
+        <p className="text-sm font-semibold text-rw-purple uppercase tracking-wide">Appreciation</p>
+        <p className="text-sm text-rw-ink/90 leading-relaxed">{data.appreciation}</p>
       </motion.div>
 
-      <motion.div
-        className="space-y-2 rounded-xl border border-rw-lavender-1 bg-white p-4"
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.3 }}
-      >
-        <p className="text-sm font-semibold text-rw-ink">Message</p>
-        <p className="text-sm text-rw-ink/90 leading-relaxed">{data.message}</p>
-      </motion.div>
+      {/* Constructive Feedback */}
+      {data.constructive_feedback && (
+        <motion.div
+          className="space-y-2 rounded-xl border border-rw-lavender-1 bg-white p-4"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          <p className="text-sm font-semibold text-rw-blue uppercase tracking-wide">Constructive Feedback</p>
+          <p className="text-sm text-rw-ink/90 leading-relaxed">{data.constructive_feedback}</p>
+        </motion.div>
+      )}
+
+      {/* Encouragement */}
+      {data.encouragement && (
+        <motion.div
+          className="space-y-2 rounded-xl border border-rw-lavender-1 bg-white p-4"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <p className="text-sm font-semibold text-rw-purple uppercase tracking-wide">Encouragement</p>
+          <p className="text-sm text-rw-ink/90 leading-relaxed">{data.encouragement}</p>
+        </motion.div>
+      )}
 
       <motion.div
         className="flex flex-wrap items-center gap-3"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.4 }}
+        transition={{ delay: 0.5 }}
       >
         <form action={toggleReadAction}>
           <motion.button

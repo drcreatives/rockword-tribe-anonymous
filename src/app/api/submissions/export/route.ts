@@ -20,7 +20,9 @@ export async function GET(request: NextRequest) {
 
   let query = supabase
     .from("submissions")
-    .select("created_at, feedback_type, name, whatsapp, message, is_read")
+    .select(
+      "created_at, name, whatsapp, appreciation, constructive_feedback, encouragement, is_read"
+    )
     .order("created_at", { ascending: false });
 
   if (startDate) {
@@ -38,10 +40,11 @@ export async function GET(request: NextRequest) {
 
   const rows = (data || []).map((row) => ({
     Date: new Date(row.created_at).toISOString(),
-    Type: row.feedback_type,
     Name: row.name,
     WhatsApp: row.whatsapp ?? "",
-    Message: row.message,
+    Appreciation: row.appreciation,
+    "Constructive Feedback": row.constructive_feedback ?? "",
+    Encouragement: row.encouragement ?? "",
     Status: row.is_read ? "read" : "new",
   }));
 

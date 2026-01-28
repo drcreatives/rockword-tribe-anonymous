@@ -2,12 +2,27 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 
-const submissionSchema = z.object({
-  feedback_type: z.enum(["positive", "negative"]),
-  name: z.string().min(1, "Name is required"),
-  whatsapp: z.string().optional(),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-});
+const submissionSchema = z
+  .object({
+    name: z.string().min(1, "Name is required"),
+    whatsapp: z.string().optional(),
+    appreciation: z.string().min(1, "Appreciation is required"),
+    constructive_feedback: z.string().optional(),
+    encouragement: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      // If constructive_feedback is provided, encouragement must also be provided
+      if (data.constructive_feedback && !data.encouragement) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "Encouragement is required when constructive feedback is provided",
+      path: ["encouragement"],
+    }
+  );
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,12 +37,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { feedback_type, name, whatsapp, message } = validation.data;
+    const { name, whatsapp, appreciation, constructive_feedback, encouragement } =
+      validation.data;
 
     // Create Supabase client with anon key for public insertions
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-    
+
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
         persistSession: false,
@@ -39,10 +55,11 @@ export async function POST(request: NextRequest) {
       .from("submissions")
       .insert([
         {
-          feedback_type,
           name,
           whatsapp: whatsapp || null,
-          message,
+          appreciation,
+          constructive_feedback: constructive_feedback || null,
+          encouragement: encouragement || null,
         },
       ]);
 

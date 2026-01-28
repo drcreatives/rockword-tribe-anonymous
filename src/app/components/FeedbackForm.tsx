@@ -6,21 +6,35 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion, AnimatePresence } from "framer-motion";
 
-const submissionSchema = z.object({
-  name: z.string().min(1, "Recipient name is required"),
-  whatsapp: z.string().optional(),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-});
+const submissionSchema = z
+  .object({
+    name: z.string().min(1, "Recipient name is required"),
+    whatsapp: z.string().optional(),
+    appreciation: z.string().min(1, "Appreciation is required"),
+    constructive_feedback: z.string().optional(),
+    encouragement: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      if (data.constructive_feedback && !data.encouragement) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "Encouragement is required when constructive feedback is provided",
+      path: ["encouragement"],
+    }
+  );
 
 type SubmissionFormData = z.infer<typeof submissionSchema>;
 
 interface FeedbackFormProps {
-  feedbackType: "positive" | "negative";
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function FeedbackForm({ feedbackType, isOpen, onClose }: FeedbackFormProps) {
+export function FeedbackForm({ isOpen, onClose }: FeedbackFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -30,9 +44,20 @@ export function FeedbackForm({ feedbackType, isOpen, onClose }: FeedbackFormProp
     handleSubmit,
     formState: { errors },
     reset,
+    watch,
   } = useForm<SubmissionFormData>({
     resolver: zodResolver(submissionSchema),
+    mode: "onChange",
   });
+
+  // Watch form values for progressive reveal
+  const appreciation = watch("appreciation");
+  const constructive_feedback = watch("constructive_feedback");
+
+  // Stage unlock logic
+  const isStage2Unlocked = appreciation && appreciation.trim().length > 0;
+  const isStage3Unlocked =
+    constructive_feedback && constructive_feedback.trim().length > 0;
 
   const onSubmit = async (data: SubmissionFormData) => {
     setIsSubmitting(true);
@@ -42,10 +67,7 @@ export function FeedbackForm({ feedbackType, isOpen, onClose }: FeedbackFormProp
       const response = await fetch("/api/submissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...data,
-          feedback_type: feedbackType,
-        }),
+        body: JSON.stringify(data),
       });
 
       if (!response.ok) {
@@ -67,8 +89,8 @@ export function FeedbackForm({ feedbackType, isOpen, onClose }: FeedbackFormProp
     }
   };
 
-  const themeClass = feedbackType === "positive" ? "bg-rw-purple" : "bg-rw-blue";
-  const themeLightClass = feedbackType === "positive" ? "bg-rw-lavender-1" : "bg-rw-mist";
+  const themeClass = "bg-rw-purple";
+  const themeLightClass = "bg-rw-lavender-1";
 
   return (
     <AnimatePresence>
@@ -92,9 +114,7 @@ export function FeedbackForm({ feedbackType, isOpen, onClose }: FeedbackFormProp
             className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-2xl rounded-t-4xl bg-rw-white shadow-rw-soft"
           >
             <div className="flex items-center justify-between border-b border-rw-cloud px-6 py-4 sm:px-8">
-              <h2 className="text-2xl font-bold text-rw-ink">
-                {feedbackType === "positive" ? "Share Encouragement" : "Share Constructive Feedback"}
-              </h2>
+              <h2 className="text-2xl font-bold text-rw-ink">Share Your Feedback</h2>
               <p className="text-sm text-rw-ink/60 hidden sm:block">Anonymous submission</p>
               <button
                 onClick={onClose}
@@ -150,19 +170,100 @@ export function FeedbackForm({ feedbackType, isOpen, onClose }: FeedbackFormProp
                   />
                 </div>
 
-                {/* Message Field */}
+                {/* STAGE 1: Appreciation (Always Visible) */}
                 <div>
-                  <label className="block text-sm font-medium text-rw-ink">Message *</label>
+                  <label className="block text-sm font-medium text-rw-ink">
+                    What do you appreciate? *
+                  </label>
+                  <p className="mt-1 text-xs text-rw-ink/60">
+                    Share something positive or encouraging
+                  </p>
                   <textarea
-                    {...register("message")}
-                    rows={5}
-                    placeholder="Share your thoughts..."
+                    {...register("appreciation")}
+                    rows={4}
+                    placeholder="Share what you appreciate or value..."
                     className="mt-2 w-full rounded-rw border border-rw-lavender-1 bg-rw-white px-4 py-3 text-rw-ink placeholder:text-rw-ink/50 focus:border-rw-purple focus:outline-none resize-none"
                   />
-                  {errors.message && (
-                    <p className="mt-1 text-sm text-rw-red">{errors.message.message}</p>
+                  {errors.appreciation && (
+                    <p className="mt-1 text-sm text-rw-red">{errors.appreciation.message}</p>
                   )}
                 </div>
+
+                {/* STAGE 2: Constructive Feedback (Unlocks after appreciation filled) */}
+                <AnimatePresence>
+                  {isStage2Unlocked && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <div>
+                        <label className="block text-sm font-medium text-rw-ink">
+                          Constructive feedback (optional)
+                        </label>
+                        <p className="mt-1 text-xs text-rw-ink/60">
+                          Is there anything they could improve?
+                        </p>
+                        <textarea
+                          {...register("constructive_feedback")}
+                          rows={4}
+                          placeholder="Share suggestions for growth..."
+                          className="mt-2 w-full rounded-rw border border-rw-lavender-1 bg-rw-white px-4 py-3 text-rw-ink placeholder:text-rw-ink/50 focus:border-rw-blue focus:outline-none resize-none"
+                        />
+                        {errors.constructive_feedback && (
+                          <p className="mt-1 text-sm text-rw-red">
+                            {errors.constructive_feedback.message}
+                          </p>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* STAGE 3: Encouragement (Unlocks only if constructive feedback is filled) */}
+                <AnimatePresence>
+                  {isStage3Unlocked && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <div>
+                        <label className="block text-sm font-medium text-rw-ink">
+                          Encouragement *
+                        </label>
+                        <p className="mt-1 text-xs text-rw-ink/60">
+                          End with something positive or encouraging
+                        </p>
+                        <textarea
+                          {...register("encouragement")}
+                          rows={4}
+                          placeholder="Share an encouraging word..."
+                          className="mt-2 w-full rounded-rw border border-rw-lavender-1 bg-rw-white px-4 py-3 text-rw-ink placeholder:text-rw-ink/50 focus:border-rw-purple focus:outline-none resize-none"
+                        />
+                        {errors.encouragement && (
+                          <p className="mt-1 text-sm text-rw-red">
+                            {errors.encouragement.message}
+                          </p>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Progress Indicator */}
+                {!isStage2Unlocked && (
+                  <div className="rounded-rw bg-rw-cloud/50 px-4 py-3 text-sm text-rw-ink/70">
+                    💡 Complete the appreciation above to continue
+                  </div>
+                )}
+                {isStage2Unlocked && !isStage3Unlocked && constructive_feedback && (
+                  <div className="rounded-rw bg-rw-cloud/50 px-4 py-3 text-sm text-rw-ink/70">
+                    💡 Add an encouragement to wrap up your feedback
+                  </div>
+                )}
 
                 {/* Error Message */}
                 {submitStatus === "error" && (
@@ -187,7 +288,7 @@ export function FeedbackForm({ feedbackType, isOpen, onClose }: FeedbackFormProp
                   </button>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !isStage2Unlocked || (constructive_feedback && !isStage3Unlocked)}
                     className={`flex-1 rounded-rw px-6 py-3 font-medium text-rw-white shadow-rw-ui transition-opacity disabled:opacity-50 sm:flex-none ${themeClass}`}
                   >
                     {isSubmitting ? "Submitting..." : "Submit"}
